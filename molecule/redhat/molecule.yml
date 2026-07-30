@@ -1,0 +1,42 @@
+dependency:
+  name: galaxy
+
+driver:
+  name: docker
+
+lint:
+  name: yamllint
+  options:
+    config-file: molecule/redhat/yamllint.yml
+
+platforms:
+  - name: rocky
+    image: geerlingguy/docker-rockylinux9-ansible
+    command: ${MOLECULE_COMMAND:-""}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+    privileged: true
+    pre_build_image: true
+
+provisioner:
+  name: ansible
+  lint:
+    name: ansible-lint
+    options:
+      exclude:
+        - molecule/redhat/playbook.yml
+      x:
+        - 204
+        - 403
+        - 502
+
+  playbooks:
+    converge: ${MOLECULE_PLAYBOOK:-playbook.yml}
+
+scenario:
+  name: redhat
+
+verifier:
+  name: testinfra
+  lint:
+    name: flake8

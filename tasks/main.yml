@@ -1,4 +1,20 @@
 ---
+
+- name: Assert required variables
+  ansible.builtin.assert:
+    that:
+      - dedcon_version is defined
+      - dedcon_url is defined
+      - dedcon_archive is defined
+      - dedcon_install_dir is defined
+      - dedcon_directory is defined
+      - dedcon_link is defined
+      - dedcon_user is defined
+      - dedcon_home is defined
+      - dedcon_version | length > 0
+      - dedcon_url | length > 0
+    fail_msg: "One or more required Dedcon variables are not defined."
+
 - name: Include Debian specific tasks
   ansible.builtin.include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
