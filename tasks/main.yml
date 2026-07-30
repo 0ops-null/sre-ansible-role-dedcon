@@ -1,41 +1,53 @@
 ---
-- name: Install dependencies
-  apt: name="{{item}}" update_cache=yes state=present
-  loop:
-    - libc6:i386 
-    - libncurses5:i386 
-    - libstdc++6:i386 
-    - zlib1g:i386
+- name: Include Debian specific tasks
+  ansible.builtin.include_tasks: debian.yml
+  when: ansible_facts.os_family == "Debian"
+
+
+- name: Include RedHat specific tasks
+  ansible.builtin.include_tasks: redhat.yml
+  when: ansible_facts.os_family == "RedHat"
+
 
 - name: Download server tarball
-  get_url:
-    url: http://dedcon.simamo.de/bin/dedcon-i686-pc-linux-gnu-1.6.0_svn1038.tar.bz2
-    dest: /tmp/dedcon.tar.bz2
+  ansible.builtin.get_url:
+    url: "{{ dedcon_url }}"
+    dest: "{{ dedcon_archive }}"
     mode: '0440'
+
+
 - name: Extract archive
-  unarchive:
-    src: /tmp/dedcon.tar.bz2
-    dest: /srv
+  ansible.builtin.unarchive:
+    src: "{{ dedcon_archive }}"
+    dest: "{{ dedcon_install_dir }}"
     remote_src: yes
-- name: Create symbolic link 
-  file:
-    src: "/srv/dedcon-i686-pc-linux-gnu-1.6.0_svn1038"
-    dest: "/srv/dedcon"
+
+
+- name: Create symbolic link
+  ansible.builtin.file:
+    src: "{{ dedcon_directory }}"
+    dest: "{{ dedcon_link }}"
     state: link
-- name: Create a login user
-  user:
-   name: dedcon
-   groups:
-    - daemon
-   state: present
-   shell: /bin/nologin
-   system: no
-   createhome: yes
-   home: /srv/dedcon
-- name: create directories
-  file:
+
+
+- name: Create dedcon user
+  ansible.builtin.user:
+    name: "{{ dedcon_user }}"
+    groups:
+      - daemon
+    state: present
+    shell: "{{ dedcon_nologin_shell }}"
+    system: no
+    createhome: yes
+    home: "{{ dedcon_home }}"
+
+
+- name: Create directories
+  ansible.builtin.file:
     path: "{{ item }}"
     state: directory
-    mode: 0775
+    mode: '0775'
+    owner: "{{ dedcon_user }}"
+    group: daemon
   loop:
-     - /srv/dedcon/dir
+    - "{{ dedcon_home }}/dir"

@@ -1,0 +1,16 @@
+---
+- name: Set Debian nologin shell
+  ansible.builtin.set_fact:
+    dedcon_nologin_shell: "/usr/sbin/nologin"
+
+
+- name: Install Debian i386 dependencies
+  ansible.builtin.apt:
+    name: "{{ item }}"
+    update_cache: yes
+    state: present
+  loop:
+    - libc6:i386
+    - libncurses5:i386
+    - libstdc++6:i386
+    - zlib1g:i386

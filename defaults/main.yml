@@ -1,0 +1,16 @@
+---
+dedcon_version: "1.6.0_svn1038"
+
+dedcon_url: "http://dedcon.simamo.de/bin/dedcon-i686-pc-linux-gnu-{{ dedcon_version }}.tar.bz2"
+
+dedcon_archive: "/tmp/dedcon.tar.bz2"
+
+dedcon_install_dir: "/srv"
+
+dedcon_directory: "/srv/dedcon-i686-pc-linux-gnu-{{ dedcon_version }}"
+
+dedcon_link: "/srv/dedcon"
+
+dedcon_user: "dedcon"
+
+dedcon_home: "/srv/dedcon"

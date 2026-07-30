@@ -1,0 +1,15 @@
+---
+- name: Set RedHat nologin shell
+  ansible.builtin.set_fact:
+    dedcon_nologin_shell: "/sbin/nologin"
+
+
+- name: Install RedHat i686 dependencies
+  ansible.builtin.dnf:
+    name: "{{ item }}"
+    state: present
+  loop:
+    - glibc.i686
+    - libstdc++.i686
+    - ncurses-libs.i686
+    - zlib.i686
